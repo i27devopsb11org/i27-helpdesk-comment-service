@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 # DB
-from app.db.database import engine
+from app.db.database import engine, Base
 
 # Models (important: registers metadata)
 from app.models.comment import Comment
@@ -34,6 +34,9 @@ def startup_db_check():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
         print("✅ Database connection successful")
+        # Create any missing tables from the models (like Spring's ddl-auto: update)
+        Base.metadata.create_all(bind=engine)
+        print("Tables ready")
     except Exception as e:
         print("❌ Database connection failed:", e)
         raise e
